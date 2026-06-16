@@ -1,0 +1,35 @@
+{
+  "task_name": "internal-test-0-1",
+  "task_slug": "internal-test-0-1",
+  "created_at": "2026-06-14T16:52:37.999473+00:00",
+  "updated_at": "2026-06-14T16:52:37.999473+00:00",
+  "selected_route": "single_page_game_with_local_deepseek_proxy",
+  "overall_status": "completed_with_key_required",
+  "progress_summary": "已创建 0.1 单页游戏、DeepSeek 本地代理、玩法状态机、README；已完成语法、服务、首屏、控制台验证。真实 DeepSeek 游戏流程需用户提供 API Key 后继续内测。",
+  "tasks": [
+    {
+      "task_id": "T01",
+      "status": "completed",
+      "assigned_agent": "main_agent",
+      "dependencies": [],
+      "output_path": "text-cultivation-game/package.json,text-cultivation-game/server.js,text-cultivation-game/index.html,text-cultivation-game/styles.css,text-cultivation-game/game.js,text-cultivation-game/README.md",
+      "review_decision": "accepted_with_deepseek_key_unverified",
+      "current_version": "0.1.0"
+    }
+  ],
+  "artifacts": {
+    "task_definition": "text-cultivation-game/internal-test-0-1/task_definition",
+    "task_plan": "text-cultivation-game/internal-test-0-1/task_plan",
+    "route_analysis": "text-cultivation-game/internal-test-0-1/route_analysis",
+    "subtask_inputs": "text-cultivation-game/internal-test-0-1/subtask_inputs",
+    "subtask_outputs": "text-cultivation-game/internal-test-0-1/subtask_outputs",
+    "reviews": "text-cultivation-game/internal-test-0-1/reviews",
+    "execution_logs": "text-cultivation-game/internal-test-0-1/execution_logs",
+    "final_outputs": "text-cultivation-game/internal-test-0-1/final_outputs"
+  },
+  "open_questions": [],
+  "remaining_risks": [
+    "真实 DeepSeek 调用需要用户 API Key，当前已验证服务、语法、首屏和无控制台错误。",
+    "AI 输出内容质量需要内测观察。"
+  ]
+}

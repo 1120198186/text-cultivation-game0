@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>文字修仙 0.1 内测</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="app" class="app-shell">
+      <section class="boot-panel" id="bootPanel">
+        <div class="brand-mark">修</div>
+        <h1>文字修仙 0.1 内测</h1>
+        <p id="apiStatus">正在连接 DeepSeek...</p>
+        <div class="boot-grid">
+          <label>
+            道号
+            <input id="nameInput" maxlength="12" placeholder="比如：王铁柱" />
+          </label>
+          <label>
+            叙事温度
+            <input id="tempInput" type="range" min="0.7" max="1.7" step="0.05" value="1.15" />
+          </label>
+          <label>
+            开局抽取
+            <select id="talentPlanSelect">
+              <option value="15-3">15 选 3</option>
+              <option value="15-5">15 选 5</option>
+              <option value="30-5" selected>30 选 5</option>
+            </select>
+          </label>
+        </div>
+        <div class="hint-box">词条比例固定：灰 10%，绿 30%，蓝 30%，紫 15%，金 5%，红 5%，黑 5%。</div>
+        <div class="boot-actions">
+          <button id="startBtn" class="primary-btn">抽取开局词条</button>
+          <button id="loadBtn">读取本地存档</button>
+        </div>
+        <div class="hint-box">
+          0.1 要求联网和 DeepSeek API。启动方式见 README：配置 `DEEPSEEK_API_KEY` 后运行 `npm start`。
+        </div>
+      </section>
+
+      <section class="game-layout hidden" id="gamePanel">
+        <aside class="left-rail">
+          <div class="character-card">
+            <div class="avatar-pixel" id="avatarPixel">修</div>
+            <div>
+              <h2 id="playerName">无名散修</h2>
+              <p id="realmText">炼体 · 初期</p>
+            </div>
+          </div>
+          <div class="bar-stack">
+            <div class="bar-row"><span>气血</span><div class="bar"><i id="hpBar"></i></div><b id="hpText"></b></div>
+            <div class="bar-row"><span>灵力</span><div class="bar mana"><i id="mpBar"></i></div><b id="mpText"></b></div>
+            <div class="bar-row"><span>修为</span><div class="bar xp"><i id="xpBar"></i></div><b id="xpText"></b></div>
+          </div>
+          <div class="mini-stats" id="miniStats"></div>
+          <div class="risk-list" id="riskList"></div>
+        </aside>
+
+        <section class="main-stage">
+          <nav class="top-tabs">
+            <button data-tab="event" class="active">事件</button>
+            <button data-tab="combat">斗法</button>
+            <button data-tab="bag">背包</button>
+            <button data-tab="growth">成长</button>
+            <button data-tab="codex">图鉴</button>
+            <button data-tab="settings">设置</button>
+          </nav>
+
+          <section class="tab-view" id="eventTab">
+            <div class="event-card">
+              <div class="event-meta" id="eventMeta">开局</div>
+              <h2 id="eventTitle">抽取词条</h2>
+              <p id="eventText">点击抽取，DeepSeek 会给你这一世的离谱开局。</p>
+              <div class="choices" id="choices"></div>
+              <div class="custom-action">
+                <input id="customInput" placeholder="也可以自己输入：我想讲价 / 我直接抢 / 我装作路过的仙帝..." />
+                <button id="customBtn">执行</button>
+              </div>
+            </div>
+            <div class="log-panel" id="logPanel"></div>
+          </section>
+
+          <section class="tab-view hidden" id="combatTab">
+            <div class="combat-arena">
+              <div class="fighter">
+                <div class="sprite hero"></div>
+                <h3 id="combatHero">你</h3>
+                <div class="bar"><i id="combatHeroHp"></i></div>
+              </div>
+              <div class="versus">斗法</div>
+              <div class="fighter enemy">
+                <div class="sprite foe"></div>
+                <h3 id="combatEnemy">暂无敌人</h3>
+                <div class="bar"><i id="combatEnemyHp"></i></div>
+              </div>
+            </div>
+            <div class="skill-grid" id="skillGrid"></div>
+            <div class="combat-log" id="combatLog"></div>
+          </section>
+
+          <section class="tab-view hidden" id="bagTab">
+            <div class="panel-header">
+              <h2>背包</h2>
+              <span id="bagCap"></span>
+            </div>
+            <div class="inventory-grid" id="inventoryGrid"></div>
+          </section>
+
+          <section class="tab-view hidden" id="growthTab">
+            <div class="growth-grid">
+              <div>
+                <h2>自创塑形链</h2>
+                <div id="shapeChain" class="shape-chain"></div>
+              </div>
+              <div>
+                <h2>属性分配</h2>
+                <p id="pointsText"></p>
+                <input id="growthInput" placeholder="例如：我想更能抗 / 我想加攻击 / 我想变帅一点" />
+                <button id="growthBtn">分配阶段属性</button>
+                <button id="scatterManualBtn" class="danger-btn">散功</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-view hidden" id="codexTab">
+            <div class="panel-header">
+              <h2>图鉴</h2>
+              <button id="exportBtn">导出存档 JSON</button>
+            </div>
+            <div id="codexList" class="codex-list"></div>
+          </section>
+
+          <section class="tab-view hidden" id="settingsTab">
+            <div class="settings-grid">
+              <label>
+                近期目标
+                <textarea id="goalInput" rows="5" placeholder="我要寻找更好的功法 / 我要追那个白衣剑修 / 我要筑盗圣道基"></textarea>
+              </label>
+              <label>
+                DeepSeek 模型
+                <input id="modelInput" placeholder="默认使用服务器模型" />
+              </label>
+              <button id="saveGoalBtn">保存目标</button>
+              <button id="randomBtn">不想了，随机前进</button>
+              <button id="promptBtn">查看 DeepSeek Prompt</button>
+              <button id="saveBtn">保存到本地</button>
+              <button id="resetBtn" class="danger-btn">重开</button>
+            </div>
+          </section>
+        </section>
+
+        <aside class="right-rail">
+          <div class="theme-switch">
+            <h2>主题</h2>
+            <div class="segmented">
+              <button data-theme-pick="dark">暗</button>
+              <button data-theme-pick="light">亮</button>
+            </div>
+          </div>
+          <div class="goal-box">
+            <h2>侧边栏目标</h2>
+            <p id="currentGoal">暂无目标，世界会随便安排你。</p>
+          </div>
+          <div>
+            <h2>词条</h2>
+            <div id="talentList" class="tag-list"></div>
+          </div>
+          <div>
+            <h2>装备与技能</h2>
+            <div id="equipList" class="equip-list"></div>
+          </div>
+        </aside>
+      </section>
+
+      <div class="modal hidden" id="talentModal">
+        <div class="modal-card">
+          <div class="panel-header">
+            <h2 id="talentModalTitle">开局词条</h2>
+            <span id="talentCount">0/5</span>
+          </div>
+          <div id="talentChoices" class="talent-grid"></div>
+          <div class="boot-actions">
+            <button id="rerollBtn">不满意，重随</button>
+            <button id="confirmTalentsBtn" class="primary-btn">带着这五个开局</button>
+          </div>
+        </div>
+      </div>
+      <div class="busy-toast hidden" id="busyModal">
+        <div class="busy-card">
+          <div class="whale">鲸</div>
+          <h2>DeepSeek 正在推演</h2>
+          <p id="busyText">天道正在联网翻剧本...</p>
+        </div>
+      </div>
+      <div class="modal hidden" id="promptModal">
+        <div class="modal-card">
+          <div class="panel-header">
+            <h2>当前 DeepSeek Prompt</h2>
+            <button id="closePromptBtn">关闭</button>
+          </div>
+          <pre id="promptText" class="prompt-text"></pre>
+        </div>
+      </div>
+    </main>
+    <script src="./game.js" type="module"></script>
+  </body>
+</html>
